@@ -41,7 +41,6 @@ RUN dnf groupinstall -y 'Development Tools' --exclude javapackages-filesystem --
     dnf install -y docker-ce docker-ce-cli containerd.io && \
     dnf clean all && \
     gem install "fpm:${FPM_VERSION}" && \
-    pip install --upgrade --no-cache-dir cloudsmith-cli=="${CLOUDSMITH_CLI_VERSION}" && \
     groupadd -g ${GROUP_ID:-10001} opennms && \
     echo "%wheel   ALL=(ALL:ALL) ALL" > /etc/sudoers.d/10-wheel && \
     useradd -l -g ${GROUP_ID:-10001} -u ${USER_ID:-10001} -m -s /bin/bash -G wheel opennms && \
