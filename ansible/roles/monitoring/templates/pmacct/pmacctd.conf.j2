@@ -1,11 +1,21 @@
 daemonize: true
-interface: {{ monitoring_pmacctd_interface }}
+pcap_interface: {{ monitoring_pmacctd_interface }}
 aggregate: src_host, src_port, dst_host, dst_port, in_iface, out_iface, timestamp_start, timestamp_end, proto, tos, tcpflags
-plugins: nfprobe[{{ monitoring_pmacctd_interface }}]
+! One plugin per address family. A single nfprobe plugin that exports IPv4 and IPv6
+! flows with direction tags writes data sets without a header, and the collector
+! drops the rest of such a message. A plugin that sees one family does not.
+plugins: nfprobe[v4], nfprobe[v6]
+aggregate_filter[v4]: ip
+aggregate_filter[v6]: ip6
 nfprobe_receiver: {{ monitoring_pmacctd_collector_ip }}:{{ monitoring_pmacctd_collector_port }}
 nfprobe_version: {{ monitoring_pmacctd_version }}
-nfprobe_direction[{{ monitoring_pmacctd_interface }}]: tag
-nfprobe_ifindex[{{ monitoring_pmacctd_interface }}]: tag2
+! Export a record for a flow that is still active every 5 minutes. The default
+! maxlife of 7 days reports a long transfer only when it ends.
+nfprobe_timeouts: maxlife=300
+nfprobe_direction[v4]: tag
+nfprobe_direction[v6]: tag
+nfprobe_ifindex[v4]: tag2
+nfprobe_ifindex[v6]: tag2
 pre_tag_map: /etc/pmacct/pretag.map
 timestamps_secs: true
 
